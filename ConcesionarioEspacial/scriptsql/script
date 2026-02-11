@@ -1,0 +1,131 @@
+CREATE DATABASE concesionario_espacial;
+USE concesionario_espacial;
+
+-- =========================
+-- TABLA DE USUARIOS
+-- =========================
+CREATE TABLE usuarios(
+    id        INT(255) AUTO_INCREMENT NOT NULL,
+    nombre    VARCHAR(100) NOT NULL,
+    apellidos VARCHAR(255),
+    email     VARCHAR(255) NOT NULL,
+    password  VARCHAR(255) NOT NULL,
+    rol       VARCHAR(20) NOT NULL,
+    imagen    VARCHAR(255),
+    CONSTRAINT pk_usuarios PRIMARY KEY(id),
+    CONSTRAINT uq_email UNIQUE(email)
+) ENGINE=InnoDB;
+
+-- USUARIO ADMIN
+INSERT INTO usuarios 
+VALUES (
+    NULL,
+    'Administrador',
+    'Galáctico',
+    'admin@space.com',
+    'admin123',
+    'admin',
+    NULL
+);
+
+-- USUARIO NORMAL
+INSERT INTO usuarios 
+VALUES (
+    NULL,
+    'Luke',
+    'Skywalker',
+    'usuario@space.com',
+    'user123',
+    'usuario',
+    NULL
+);
+
+-- =========================
+-- TABLA DE CATEGORÍAS
+-- =========================
+CREATE TABLE categorias(
+    id     INT(255) AUTO_INCREMENT NOT NULL,
+    nombre VARCHAR(100) NOT NULL,
+    CONSTRAINT pk_categorias PRIMARY KEY(id)
+) ENGINE=InnoDB;
+
+INSERT INTO categorias VALUES (NULL, 'Cazas ligeros');
+INSERT INTO categorias VALUES (NULL, 'Naves de carga');
+INSERT INTO categorias VALUES (NULL, 'Cruceros espaciales');
+INSERT INTO categorias VALUES (NULL, 'Exploradoras');
+
+-- =========================
+-- TABLA DE NAVES
+-- =========================
+CREATE TABLE naves(
+    id                INT(255) AUTO_INCREMENT NOT NULL,
+    categoria_id      INT(255) NOT NULL,
+    nombre            VARCHAR(100) NOT NULL,
+    descripcion       TEXT,
+    precio            FLOAT(100,2) NOT NULL,
+    stock             INT(255) NOT NULL,
+    oferta            VARCHAR(2),
+    fecha_fabricacion DATE NOT NULL,
+    imagen            VARCHAR(255),
+    CONSTRAINT pk_naves PRIMARY KEY(id),
+    CONSTRAINT fk_nave_categoria 
+        FOREIGN KEY(categoria_id) REFERENCES categorias(id)
+) ENGINE=InnoDB;
+
+-- NAVES DE EJEMPLO CON IMÁGENES
+INSERT INTO naves VALUES 
+(NULL, 1, 'Caza X-1', 'Caza ligero ágil para combates rápidos.', 150000, 5, 'SI', '3026-01-01', 'caza_x1.jpg'),
+(NULL, 2, 'Cargo Titan', 'Nave de carga pesada para transportar recursos.', 500000, 2, NULL, '3025-05-12', 'cargo_titan.jpg'),
+(NULL, 3, 'Crucero Estelar', 'Crucero espacial de gran tamaño y armamento.', 1200000, 1, 'NO', '3024-11-20', 'crucero_estelar.jpg');
+
+-- =========================
+-- TABLA DE VENTAS (SIN HORA)
+-- =========================
+CREATE TABLE ventas(
+    id              INT(255) AUTO_INCREMENT NOT NULL,
+    usuario_id      INT(255) NOT NULL,
+    planeta_destino VARCHAR(100) NOT NULL,
+    sector          VARCHAR(100) NOT NULL,
+    hangar_entrega  VARCHAR(255) NOT NULL,
+    coste_total     FLOAT(200,2) NOT NULL,
+    estado          VARCHAR(20) NOT NULL,
+    fecha           DATE NOT NULL,
+    CONSTRAINT pk_ventas PRIMARY KEY(id),
+    CONSTRAINT fk_venta_usuario 
+        FOREIGN KEY(usuario_id) REFERENCES usuarios(id)
+) ENGINE=InnoDB;
+
+-- VENTA DE EJEMPLO
+INSERT INTO ventas VALUES
+(NULL, 2, 'Tatooine', 'Sector 7G', 'Hangar 21', 650000, 'Procesando', '3026-01-26');
+
+-- =========================
+-- TABLA DE LÍNEAS DE VENTA
+-- =========================
+CREATE TABLE lineas_ventas(
+    id        INT(255) AUTO_INCREMENT NOT NULL,
+    venta_id INT(255) NOT NULL,
+    nave_id  INT(255) NOT NULL,
+    unidades INT(255) NOT NULL,
+    CONSTRAINT pk_lineas_ventas PRIMARY KEY(id),
+    CONSTRAINT fk_linea_venta 
+        FOREIGN KEY(venta_id) REFERENCES ventas(id),
+    CONSTRAINT fk_linea_nave 
+        FOREIGN KEY(nave_id) REFERENCES naves(id)
+) ENGINE=InnoDB;
+
+-- LÍNEAS DE VENTA DE EJEMPLO
+INSERT INTO lineas_ventas VALUES
+(NULL, 1, 1, 2),   -- Luke compró 2 Cazas X-1
+(NULL, 1, 2, 1);   -- Luke compró 1 Cargo Titan
+
+-- NAVES DE EJEMPLO CON IMÁGENES PNG
+INSERT INTO naves VALUES 
+(NULL, 1, 'Caza X-1', 'Caza ligero ágil para combates rápidos.', 150000, 5, 'SI', '3026-01-01', 'caza_x1.png'),
+(NULL, 1, 'Caza Fénix', 'Caza ultraligero con gran maniobrabilidad.', 180000, 3, NULL, '3026-02-10', 'caza_fenix.png'),
+(NULL, 2, 'Cargo Titan', 'Nave de carga pesada para transportar recursos.', 500000, 2, NULL, '3025-05-12', 'cargo_titan.png'),
+(NULL, 2, 'Transportador Omega', 'Transportador de carga interplanetaria.', 650000, 4, 'SI', '3025-08-22', 'transportador_omega.png'),
+(NULL, 3, 'Crucero Estelar', 'Crucero espacial de gran tamaño y armamento.', 1200000, 1, 'NO', '3024-11-20', 'crucero_estelar.png'),
+(NULL, 3, 'Crucero Nova', 'Crucero moderno con escudo reforzado.', 1350000, 2, NULL, '3024-12-15', 'crucero_nova.png'),
+(NULL, 4, 'Exploradora Viajera', 'Nave ligera para exploración de sistemas desconocidos.', 220000, 5, 'SI', '3026-03-01', 'exploradora_viajera.png'),
+(NULL, 4, 'Sonda Espacial X', 'Sonda de exploración automática para planetas lejanos.', 95000, 10, NULL, '3026-04-10', 'sonda_espacial_x.png');
